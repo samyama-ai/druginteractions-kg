@@ -36,7 +36,10 @@ def fetch_paginated(query_template: str, root_key: str, page_size: int = 500,
 
         resp = requests.post(API, json={"query": query}, timeout=30)
         resp.raise_for_status()
-        data = resp.json()["data"][root_key]
+        body = resp.json()
+        if body.get("errors") or not body.get("data"):
+            raise ValueError(f"DGIdb GraphQL {root_key}: {body.get('errors') or 'no data'}")
+        data = body["data"][root_key]
 
         total = data["totalCount"]
         results.extend(data["nodes"])
@@ -73,8 +76,11 @@ def download_interactions(data_dir: Path, page_size: int) -> int:
     out = data_dir / "interactions.tsv"
     with open(out, "w", newline="") as f:
         w = csv.writer(f, delimiter="\t")
+        # The column names etl/drugbank_dgidb_loader.py reads (those of the old
+        # monthly TSV): `interaction_type` and `interaction_source_db_name`.
         w.writerow(["gene_name", "gene_concept_id", "drug_name", "drug_concept_id",
-                     "interaction_types", "interaction_score", "sources"])
+                     "interaction_type", "interaction_score",
+                     "interaction_source_db_name"])
         for i in nodes:
             gene = i["gene"] or {}
             drug = i["drug"] or {}
@@ -124,10 +130,12 @@ def download_drugs(data_dir: Path, page_size: int) -> int:
     out = data_dir / "drugs.tsv"
     with open(out, "w", newline="") as f:
         w = csv.writer(f, delimiter="\t")
-        w.writerow(["drug_name", "concept_id", "approved"])
+        # `chembl_id` is what the loader's drug-name -> ChEMBL lookup reads.
+        w.writerow(["drug_name", "concept_id", "chembl_id", "approved"])
         for d in nodes:
-            w.writerow([d.get("name", ""), d.get("conceptId", ""),
-                        d.get("approved", "")])
+            cid = d.get("conceptId") or ""
+            chembl = cid.split(":", 1)[1] if cid.lower().startswith("chembl:") else ""
+            w.writerow([d.get("name", ""), cid, chembl, d.get("approved", "")])
 
     print(f"  -> {out} ({len(nodes)} drugs)")
     return len(nodes)
