@@ -24,10 +24,10 @@ ORDER BY side_effects DESC LIMIT 5
 | Drug | Side Effects |
 |------|-------------|
 | **Pregabalin** | **839** |
-| Duloxetine | 791 |
-| Quetiapine | 764 |
-| Olanzapine | 738 |
-| Aripiprazole | 712 |
+| Aripiprazole | 827 |
+| Citalopram | 823 |
+| Ropinirole | 682 |
+| Risperidone | 666 |
 
 **One query across five pharmacological databases.** Powered by [Samyama Graph](https://github.com/samyama-ai/samyama-graph).
 
@@ -96,18 +96,75 @@ python -m etl.loader --data-dir data --url http://localhost:8080     # → drugi
 
 ## Example Queries
 
-```cypher
--- Polypharmacy: shared gene targets between two drugs
-MATCH (d1:Drug {name: 'Warfarin'})-[:INTERACTS_WITH_GENE]->(g:Gene)
-      <-[:INTERACTS_WITH_GENE]-(d2:Drug {name: 'Aspirin'})
-RETURN g.gene_name AS shared_target
+Each was run on Samyama Graph v1.20.0 against the published
+`druginteractions.sgsnap` (`kg-snapshots-v5`, the file the Quick Start imports:
+244,783 nodes, 387,577 edges). Every `ORDER BY` ends on a name, so tied rows
+always print in the same order.
 
--- Side effects of drugs in Phase 3 clinical trials (cross-KG)
-MATCH (d:Drug)-[:HAS_SIDE_EFFECT]->(se:SideEffect)
-MATCH (i:Intervention {name: d.name})<-[:TESTS]-(ct:ClinicalTrial)
-WHERE ct.phase CONTAINS '3'
-RETURN d.name, se.name, ct.nct_id
+**Polypharmacy: which gene targets do warfarin and aspirin share?**
+DrugBank names aspirin `Acetylsalicylic acid`.
+
+```cypher
+MATCH (d1:Drug {name: 'Warfarin'})-[:INTERACTS_WITH_GENE]->(g:Gene)
+      <-[:INTERACTS_WITH_GENE]-(d2:Drug {name: 'Acetylsalicylic acid'})
+RETURN g.gene_name AS shared_target
+ORDER BY shared_target
 ```
+
+| shared_target |
+|---|
+| CYP2C9 |
+
+**Which genes do the most drugs interact with?**
+
+```cypher
+MATCH (d:Drug)-[:INTERACTS_WITH_GENE]->(g:Gene)
+RETURN g.gene_name AS gene, count(DISTINCT d) AS drugs
+ORDER BY drugs DESC, gene
+LIMIT 5
+```
+
+| gene | drugs |
+|---|---|
+| CYP3A4 | 442 |
+| AR | 424 |
+| CYP2D6 | 365 |
+| CYP1A2 | 319 |
+| NFE2L2 | 299 |
+
+**Which indications have the most drugs?**
+
+```cypher
+MATCH (d:Drug)-[:HAS_INDICATION]->(i:Indication)
+RETURN i.name AS indication, count(DISTINCT d) AS drugs
+ORDER BY drugs DESC, indication
+LIMIT 5
+```
+
+| indication | drugs |
+|---|---|
+| Infection | 165 |
+| Renal failure | 144 |
+| Renal impairment | 140 |
+| Hypertension | 126 |
+| Neoplasm malignant | 101 |
+
+**Which adverse events (OpenFDA FAERS) are reported for the most drugs?**
+
+```cypher
+MATCH (d:Drug)-[:HAS_ADVERSE_EVENT]->(ae:AdverseEvent)
+RETURN ae.term AS adverse_event, count(DISTINCT d) AS drugs
+ORDER BY drugs DESC, adverse_event
+LIMIT 5
+```
+
+| adverse_event | drugs |
+|---|---|
+| NAUSEA | 328 |
+| DRUG INEFFECTIVE | 319 |
+| FATIGUE | 313 |
+| OFF LABEL USE | 311 |
+| VOMITING | 306 |
 
 ## Use with Claude (MCP)
 
