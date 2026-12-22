@@ -1,0 +1,36 @@
+{
+  "format": "samyama.icons/1",
+  "nodes": {
+    "AdverseEvent": {
+      "icon": "lucide:TriangleAlert",
+      "color": "#f87171",
+      "caption": "term"
+    },
+    "Bioactivity": {
+      "icon": "lucide:FlaskConical",
+      "color": "#22d3ee",
+      "caption": "standard_type"
+    },
+    "Drug": {
+      "icon": "lucide:Pill",
+      "color": "#fbbf24",
+      "caption": "name"
+    },
+    "Gene": {
+      "icon": "lucide:Dna",
+      "color": "#f472b6",
+      "caption": "gene_name"
+    },
+    "Indication": {
+      "icon": "lucide:Stethoscope",
+      "color": "#34d399",
+      "caption": "name"
+    },
+    "SideEffect": {
+      "icon": "lucide:Frown",
+      "color": "#94a3b8",
+      "caption": "name"
+    }
+  },
+  "edges": {}
+}
