@@ -62,6 +62,24 @@ agg demo/druginteractions.cast demo/druginteractions.gif                     # c
 
 ## Schema
 
+<!-- schema:begin -->
+<!-- samyama schema druginteractions.sgsnap | Samyama Graph v1.20.0 | sha256 9f36fe1d263f2fe75cebcfcb08bf4606d6701b316f1d43ca131e5fa93b9f42bd | 2026-12-24 -->
+```mermaid
+graph LR
+    AdverseEvent["AdverseEvent<br/>1765"]
+    Bioactivity["Bioactivity<br/>208025"]
+    Drug["Drug<br/>19842"]
+    Gene["Gene<br/>6449"]
+    Indication["Indication<br/>2844"]
+    SideEffect["SideEffect<br/>5858"]
+    Bioactivity -->|"BIOACTIVITY_TARGET (180521)"| Gene
+    Drug -->|"HAS_ADVERSE_EVENT (18053)"| AdverseEvent
+    Drug -->|"HAS_INDICATION (14744)"| Indication
+    Drug -->|"HAS_SIDE_EFFECT (139193)"| SideEffect
+    Drug -->|"INTERACTS_WITH_GENE (35066)"| Gene
+```
+<!-- schema:end -->
+
 **6 node labels** -- Drug, Gene, SideEffect, Indication, Bioactivity, AdverseEvent
 
 **5 edge types** -- INTERACTS_WITH_GENE, HAS_SIDE_EFFECT, HAS_INDICATION, HAS_ADVERSE_EVENT, BIOACTIVITY_TARGET
